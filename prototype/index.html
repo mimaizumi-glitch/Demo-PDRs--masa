@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FleetOps — Command Queue Status (Prototype)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">FleetOps</span>
+      <span class="brand-sub">Command Queue Status — Prototype</span>
+    </div>
+    <div class="header-controls">
+      <label class="toggle">
+        <input type="checkbox" id="highLoadToggle" />
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        <span class="toggle-label">Shift-change (high load) mode</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Command submission panel -->
+    <section class="panel" aria-labelledby="send-title">
+      <h2 id="send-title">Send route override</h2>
+      <form id="commandForm" class="command-form" autocomplete="off">
+        <div class="field">
+          <label for="robotSelect">Robot</label>
+          <select id="robotSelect" required>
+            <option value="RBT-01">RBT-01</option>
+            <option value="RBT-02">RBT-02</option>
+            <option value="RBT-03">RBT-03</option>
+            <option value="RBT-04">RBT-04</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="commandInput">Route override command</label>
+          <input id="commandInput" type="text" placeholder="e.g. REROUTE dock-7 -> aisle-12" required />
+        </div>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Send command</button>
+      </form>
+
+      <!-- Immediate receipt feedback (Must) -->
+      <div id="receipt" class="receipt" role="status" aria-live="polite" hidden></div>
+
+      <!-- Conflict / duplicate warning (Must) -->
+      <div id="conflictWarning" class="conflict-warning" role="alertdialog" aria-live="assertive" hidden>
+        <div class="conflict-body">
+          <strong>⚠️ Possible conflict / duplicate</strong>
+          <p id="conflictText"></p>
+        </div>
+        <div class="conflict-actions">
+          <button type="button" class="btn btn-ghost" id="cancelSendBtn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="forceSendBtn">Send anyway</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics panel (Should) -->
+    <section class="panel" aria-labelledby="metrics-title">
+      <h2 id="metrics-title">Queue health</h2>
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-value" id="mQueueDepth">0</span>
+          <span class="metric-label">Queue depth</span>
+        </div>
+        <div class="metric">
+          <span class="metric-value" id="mAvgWait">0.0s</span>
+          <span class="metric-label">Avg wait (target &lt; 2.0s)</span>
+        </div>
+        <div class="metric">
+          <span class="metric-value" id="mFailureRate">0%</span>
+          <span class="metric-label">Failure rate</span>
+        </div>
+        <div class="metric">
+          <span class="metric-value" id="mTotal">0</span>
+          <span class="metric-label">Commands sent</span>
+        </div>
+      </div>
+      <p class="mode-note" id="modeNote">Normal load: fast processing, low failure rate.</p>
+    </section>
+
+    <!-- Command queue list -->
+    <section class="panel panel-wide" aria-labelledby="queue-title">
+      <div class="panel-head">
+        <h2 id="queue-title">Command queue</h2>
+        <button type="button" class="btn btn-ghost" id="clearBtn">Clear completed</button>
+      </div>
+      <ul id="commandList" class="command-list"></ul>
+      <p id="emptyState" class="empty-state">No commands yet. Send a route override to see its status.</p>
+    </section>
+
+    <!-- Activity log (Must: metrics/logging) -->
+    <section class="panel panel-wide" aria-labelledby="log-title">
+      <h2 id="log-title">Activity log</h2>
+      <div id="activityLog" class="activity-log" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
