@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechWare Admin Panel — Route Override Permissions (Prototype)</title>
+  <meta name="description" content="Discovery prototype for surfacing route override permissions in the Admin Panel." />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">R</div>
+        <div>
+          <div class="name">RoboFleet</div>
+          <div class="sub">Admin Panel · TechWare</div>
+        </div>
+      </div>
+
+      <nav>
+        <div class="nav-group">
+          <button class="nav-item" data-view="dashboard"><span class="ico">▤</span> Dashboard</button>
+        </div>
+
+        <!-- NEW top-level entry point: the core of this prototype -->
+        <div class="nav-group">
+          <div class="group-label">Access &amp; Permissions</div>
+          <button class="nav-item" data-view="rop">
+            <span class="ico">🔑</span> Route Override Permissions
+            <span class="badge-new">NEW</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="group-label">Fleet Management</div>
+          <button class="nav-item"><span class="ico">🤖</span> Robots</button>
+          <button class="nav-item"><span class="ico">🗺️</span> Routes &amp; Zones</button>
+          <button class="nav-item" data-view="operator_roles"><span class="ico">👥</span> Operator Roles</button>
+        </div>
+
+        <div class="nav-group">
+          <div class="group-label">Operator App (preview)</div>
+          <button class="nav-item" data-view="operator_view"><span class="ico">📱</span> My Permissions</button>
+        </div>
+
+        <div class="nav-group">
+          <div class="group-label">System</div>
+          <button class="nav-item"><span class="ico">⚙️</span> Settings</button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ============ Main ============ -->
+    <div class="main">
+      <div class="topbar">
+        <div class="breadcrumb" id="breadcrumb"><b>Dashboard</b></div>
+        <div class="spacer"></div>
+        <div class="who">
+          <span>Chris Valdez · IT Admin</span>
+          <span class="avatar">CV</span>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- ---------- Dashboard ---------- -->
+        <section class="view" id="view-dashboard">
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-desc">TechWare フリートの概要と、オンボーディングで必要な設定への近道です。</p>
+
+          <!-- Discovery card: Must#1 — clear entry point from the Admin Panel home -->
+          <div class="card discovery">
+            <div class="row">
+              <div class="icon">🔑</div>
+              <div>
+                <h3 style="margin-bottom:4px;">
+                  Route Override Permissions を設定
+                  <span class="pill">NEW</span>
+                </h3>
+                <p>
+                  「どのオペレーターがルートを上書きできるか」をここから設定・確認できます。
+                  40名展開の前に、ロール別の上書き権限を確認しておきましょう。
+                </p>
+                <p style="font-size:12.5px;">
+                  この設定は従来 <span style="font-family:ui-monospace,monospace;">Fleet Management &gt; Operator Roles</span>
+                  の中にありました。<b>入口が見つけやすくなっただけで、設定内容は同じ</b>です。
+                </p>
+                <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+                  <button class="btn" data-view="rop">権限設定を開く →</button>
+                  <button class="btn secondary" data-view="operator_roles">従来の場所を見る</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>フリート状況</h3>
+              <p>稼働ロボット: <b>12</b> / 登録オペレーター: <b>8</b></p>
+              <p>今週のルート上書き回数: <b>34</b>（うち承認待ち 2）</p>
+            </div>
+            <div class="card">
+              <h3>オンボーディング進捗</h3>
+              <p>TechWare は 40名展開に向けた設定中です。</p>
+              <p><button class="btn ghost" data-view="rop">セットアップ チェックリストへ</button></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- Route Override Permissions (core) ---------- -->
+        <section class="view" id="view-rop">
+          <h1 class="page-title">Route Override Permissions</h1>
+          <p class="page-desc">
+            ロールごとに、どのルート上書き操作を許可するかを管理します。
+          </p>
+
+          <!-- Must#2 — relationship to the existing location -->
+          <div class="callout info">
+            <h4>この設定はどこにあった？</h4>
+            <p>
+              これらの権限は従来 <span class="path">Fleet Management &gt; Operator Roles</span>
+              の中で設定していたものと<strong>同一</strong>です。管理者が探しやすいよう、
+              <strong>Access &amp; Permissions</strong> のトップレベルに入口を追加しました。
+              どちらから編集しても同じ権限モデルを更新します。
+              <a href="#" data-view="operator_roles">従来の場所（Operator Roles）を開く →</a>
+            </p>
+          </div>
+
+          <!-- Must#3 — role x operation overview matrix -->
+          <div class="card">
+            <h3>ロール別 上書き操作 一覧 <span class="tag-mvp">MVP</span></h3>
+            <p>各セルをクリックすると <b>許可 → 承認要 → 不可</b> を切り替えられます（プロトタイプ内のみ・保存なし）。</p>
+            <div class="matrix-wrap">
+              <table class="matrix">
+                <thead id="matrix-head"></thead>
+                <tbody id="matrix-body"></tbody>
+              </table>
+            </div>
+            <div class="legend">
+              <span class="allow"><span class="dot"></span>許可: 単独で実行可能</span>
+              <span class="approval"><span class="dot"></span>承認要: 上位ロールの承認が必要</span>
+              <span class="deny"><span class="dot"></span>不可: 実行不可</span>
+            </div>
+            <p class="hint">
+              ※ ロール名・操作項目・許可状態はレビュー用の<strong>プレースホルダ</strong>です。
+              実データ（ROBO-2756 の権限モデル）で差し替えます。
+            </p>
+          </div>
+
+          <div class="grid-2">
+            <!-- Should — onboarding help text -->
+            <div class="card">
+              <h3>はじめてのオンボーディング <span class="tag-should">Should</span></h3>
+              <p>
+                上書き権限は<strong>安全に関わる操作</strong>を含みます。運用ポリシーに沿って、
+                各ロールに必要最小限の権限を割り当てることを推奨します。
+              </p>
+              <p style="font-size:12.5px;">
+                迷ったら「承認要」に設定しておくと、上位ロールの承認を挟めます。
+                <a href="#">権限設計ガイドを見る（ヘルプ）↗</a>
+              </p>
+            </div>
+
+            <!-- Should — setup checklist -->
+            <div class="card">
+              <h3>セットアップ チェックリスト <span class="tag-should">Should</span></h3>
+              <div class="progress"><span id="progress-bar"></span></div>
+              <div class="progress-label" id="progress-label"></div>
+              <ul class="checklist" id="checklist">
+                <li>
+                  <input type="checkbox" id="c1" checked />
+                  <label class="txt" for="c1"><strong>ロール一覧を確認</strong><span>Admin / Fleet Manager / Operator / Viewer</span></label>
+                </li>
+                <li>
+                  <input type="checkbox" id="c2" />
+                  <label class="txt" for="c2"><strong>各ロールの上書き権限を設定</strong><span>上のマトリクスで許可/承認要/不可を選択</span></label>
+                </li>
+                <li>
+                  <input type="checkbox" id="c3" />
+                  <label class="txt" for="c3"><strong>緊急停止の解除ポリシーを確認</strong><span>安全上、承認要を推奨</span></label>
+                </li>
+                <li>
+                  <input type="checkbox" id="c4" />
+                  <label class="txt" for="c4"><strong>40名展開のロール割当を確認</strong><span>オペレーターを適切なロールへ</span></label>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- Operator Roles (legacy location) ---------- -->
+        <section class="view" id="view-operator_roles">
+          <h1 class="page-title">Operator Roles</h1>
+          <p class="page-desc">Fleet Management &gt; Operator Roles（従来からの設定場所）</p>
+
+          <div class="callout info">
+            <h4>ルート上書き権限はこちらでも設定できます</h4>
+            <p>
+              ルート上書きに関する権限は、より見つけやすい
+              <a href="#" data-view="rop"><strong>Access &amp; Permissions &gt; Route Override Permissions</strong></a>
+              からも設定できるようになりました。どちらも同じ設定を編集します。
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>ロール階層 <span class="tag-could">Could</span></h3>
+            <p>ロールの階層関係（プロトタイプ表示）。数字が小さいほど広い権限を持ちます。</p>
+            <div class="role-ladder">
+              <div class="rung"><span class="lvl">L1</span> <b>Admin</b> <span style="color:var(--text-muted)">組織全体の管理者</span></div>
+              <div class="rung"><span class="lvl">L2</span> <b>Fleet Manager</b> <span style="color:var(--text-muted)">フリート運用の責任者</span></div>
+              <div class="rung"><span class="lvl">L3</span> <b>Operator</b> <span style="color:var(--text-muted)">現場オペレーター</span></div>
+              <div class="rung"><span class="lvl">L4</span> <b>Viewer</b> <span style="color:var(--text-muted)">閲覧のみ</span></div>
+            </div>
+            <div class="note">
+              <strong>互換性:</strong> このプロトタイプは既存のロール階層をそのまま前提に表示しています。
+              新しい導線は<strong>発見性を高めるための入口</strong>であり、権限モデルやデータ構造は変更しません。
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- Operator App preview (Could) ---------- -->
+        <section class="view" id="view-operator_view">
+          <h1 class="page-title">My Permissions <span class="tag-could">Could</span></h1>
+          <p class="page-desc">Operator App 側の表示プレビュー：オペレーター自身が自分の権限範囲を把握できます。</p>
+
+          <div class="card">
+            <h3>あなたのロール</h3>
+            <div class="role-ladder">
+              <div class="rung"><span class="lvl">L1</span> Admin</div>
+              <div class="rung"><span class="lvl">L2</span> Fleet Manager</div>
+              <div class="rung me"><span class="lvl">L3</span> <b>Operator</b> <span class="you">あなた</span></div>
+              <div class="rung"><span class="lvl">L4</span> Viewer</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>あなたが実行できる上書き操作</h3>
+            <ul style="margin:0; padding-left:18px; color:var(--text-muted);">
+              <li><b style="color:var(--ok)">許可</b>: 一時的な上書き</li>
+              <li><b style="color:var(--warn)">承認要</b>: ゾーン境界の上書き（Fleet Manager の承認が必要）</li>
+              <li><b style="color:var(--no)">不可</b>: ルート再割当 / 緊急停止の解除 / スケジュール上書き</li>
+            </ul>
+            <div class="note">
+              Operator UI のロール階層ラベル表示は PRD の <strong>Could</strong> 要件です。MVP では Admin 側を優先します。
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /content -->
+    </div><!-- /main -->
+  </div><!-- /app -->
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
